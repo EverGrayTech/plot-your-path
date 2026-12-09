@@ -66,121 +66,100 @@ function createServices(overrides?: Partial<FrontendServices>): FrontendServices
   };
 }
 
+function fillRequiredFields() {
+  fireEvent.change(screen.getByLabelText("Role title"), { target: { value: "Backend Engineer" } });
+  fireEvent.change(screen.getByLabelText("Company"), { target: { value: "TechCo" } });
+}
+
 describe("CaptureRoleForm", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     setFrontendServicesForTests(null);
   });
 
-  it("submits URL first and renders success state", async () => {
-    setFrontendServicesForTests(
-      createServices({
-        roles: {
-          getRole: vi.fn(),
-          listRoles: vi.fn(),
-          captureRole: vi.fn().mockResolvedValue({
-            status: "success",
-            role_id: 101,
-            company: "TechCo",
-            title: "Backend Engineer",
-            skills_extracted: 6,
-            processing_time_seconds: 1.2,
-          }),
-          updateRoleStatus: vi.fn(),
-        },
-      }),
-    );
-
+  it("requires a title and company before saving", () => {
+    setFrontendServicesForTests(createServices());
     render(<CaptureRoleForm />);
 
-    fireEvent.change(screen.getByLabelText("Capture method"), {
-      target: { value: "url" },
-    });
+    const save = screen.getByRole("button", { name: "Save role" });
+    expect(save).toBeDisabled();
 
-    fireEvent.change(screen.getByLabelText("Role URL"), {
-      target: { value: "https://example.com/roles/123" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Capture role" }));
-
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      /Role captured:.*Backend Engineer.*TechCo/,
-    );
-    expect(screen.queryByLabelText("Role URL")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Capture role" })).not.toBeInTheDocument();
+    fillRequiredFields();
+    expect(save).toBeEnabled();
   });
 
-  it("defaults to pasted role description capture for the browser MVP", async () => {
+  it("submits the entered fields and renders success state", async () => {
     const captureRole = vi.fn().mockResolvedValue({
       status: "success",
-      role_id: 22,
-      company: "Paste Co",
-      title: "Typed Role",
-      skills_extracted: 3,
-      processing_time_seconds: 0.9,
+      role_id: 101,
+      company: "TechCo",
+      title: "Backend Engineer",
     });
-
+    const onCaptured = vi.fn();
     setFrontendServicesForTests(
-      createServices({
-        roles: {
-          getRole: vi.fn(),
-          listRoles: vi.fn(),
-          captureRole,
-          updateRoleStatus: vi.fn(),
-        },
-      }),
+      createServices({ roles: { captureRole } as unknown as FrontendServices["roles"] }),
     );
 
-    render(<CaptureRoleForm />);
-
-    expect(
-      screen.getByText(/preferred MVP workflow is to paste the role description text/i),
-    ).toBeInTheDocument();
-    expect(screen.getByLabelText("Capture method")).toHaveValue("paste");
-
-    fireEvent.change(screen.getByLabelText(/Pasted role description text/i), {
-      target: { value: "Senior engineer role with TypeScript and systems design." },
+    render(<CaptureRoleForm onCaptured={onCaptured} />);
+    fillRequiredFields();
+    fireEvent.change(screen.getByLabelText(/Posting URL/i), {
+      target: { value: "https://example.com/roles/123" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Capture from pasted text/i }));
+    fireEvent.change(screen.getByLabelText(/Role description/i), {
+      target: { value: "Build APIs." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save role" }));
 
     await waitFor(() => {
       expect(captureRole).toHaveBeenCalledWith({
-        fallback_text: "Senior engineer role with TypeScript and systems design.",
-        url: "pasted-role-description",
+        title: "Backend Engineer",
+        company: "TechCo",
+        url: "https://example.com/roles/123",
+        description: "Build APIs.",
       });
     });
-
     expect(await screen.findByRole("status")).toHaveTextContent(
-      /Role captured:\s*Typed Role\s*at\s*Paste Co/i,
+      /Role captured:.*Backend Engineer.*TechCo/,
     );
+    expect(onCaptured).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Capture another role" }));
+    expect(screen.getByLabelText("Role title")).toHaveValue("");
   });
 
-  it("shows returned error message for failed URL capture", async () => {
-    const captureRole = vi.fn().mockRejectedValue(new Error("Unable to scrape this URL."));
-
+  it("sends a null URL when none is entered and does not mention scraping", async () => {
+    const captureRole = vi.fn().mockResolvedValue({
+      status: "success",
+      role_id: 22,
+      company: "TechCo",
+      title: "Backend Engineer",
+    });
     setFrontendServicesForTests(
-      createServices({
-        roles: {
-          getRole: vi.fn(),
-          listRoles: vi.fn(),
-          captureRole,
-          updateRoleStatus: vi.fn(),
-        },
-      }),
+      createServices({ roles: { captureRole } as unknown as FrontendServices["roles"] }),
     );
 
     render(<CaptureRoleForm />);
-
-    fireEvent.change(screen.getByLabelText("Capture method"), {
-      target: { value: "url" },
-    });
-
-    fireEvent.change(screen.getByLabelText("Role URL"), {
-      target: { value: "https://example.com/roles/500" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Capture role" }));
+    expect(screen.queryByText(/scrap/i)).not.toBeInTheDocument();
+    fillRequiredFields();
+    fireEvent.click(screen.getByRole("button", { name: "Save role" }));
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent("Unable to scrape this URL.");
+      expect(captureRole).toHaveBeenCalledWith(expect.objectContaining({ url: null }));
+    });
+  });
+
+  it("shows the returned error message when saving fails", async () => {
+    const captureRole = vi.fn().mockRejectedValue(new Error("Storage unavailable."));
+    setFrontendServicesForTests(
+      createServices({ roles: { captureRole } as unknown as FrontendServices["roles"] }),
+    );
+
+    render(<CaptureRoleForm />);
+    fillRequiredFields();
+    fireEvent.click(screen.getByRole("button", { name: "Save role" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Storage unavailable.");
     });
   });
 });

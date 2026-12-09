@@ -28,8 +28,10 @@ describe("local portability", () => {
 
   it("builds a local summary from browser-local data", async () => {
     await captureLocalRole({
-      url: "pasted-role-description",
-      fallback_text: "Platform Engineer\nTypeScript",
+      title: "Platform Engineer",
+      company: "Evergray",
+      url: null,
+      description: "TypeScript",
     });
 
     const summary = await getLocalDataPortabilitySummary();
@@ -39,8 +41,10 @@ describe("local portability", () => {
 
   it("exports and re-imports local workspace data", async () => {
     await captureLocalRole({
-      url: "pasted-role-description",
-      fallback_text: "Frontend Engineer\nReact",
+      title: "Frontend Engineer",
+      company: "Evergray",
+      url: null,
+      description: "React",
     });
 
     const exported = await exportLocalDataArchive();

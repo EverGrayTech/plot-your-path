@@ -11,8 +11,10 @@ import { captureLocalRole } from "../../src/lib/localRoles";
 
 async function captureTestRole(): Promise<number> {
   const captured = await captureLocalRole({
+    title: "Platform Engineer",
+    company: "Evergray",
     url: "https://example.com/roles/1",
-    fallback_text: "Platform Engineer\nBuild the platform.",
+    description: "Build the platform.",
   });
   return captured.role_id;
 }

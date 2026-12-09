@@ -63,8 +63,10 @@ describe("api", () => {
 
   it("computes outcome insights and default tuning suggestions", async () => {
     const capturedRole = await captureLocalRole({
+      title: "Platform Engineer",
+      company: "Evergray",
       url: "https://example.com/role-1",
-      fallback_text: "Platform Engineer\nTypeScript\nLeadership",
+      description: "TypeScript\nLeadership",
     });
 
     await addLocalOutcomeEvent(capturedRole.role_id, {
@@ -87,8 +89,10 @@ describe("api", () => {
 
   it("returns no tuning suggestions when non-openai outcomes exist", async () => {
     const capturedRole = await captureLocalRole({
+      title: "Frontend Engineer",
+      company: "Evergray",
       url: "https://example.com/role-2",
-      fallback_text: "Frontend Engineer\nReact\nTesting",
+      description: "React\nTesting",
     });
 
     await addLocalOutcomeEvent(capturedRole.role_id, {
@@ -118,13 +122,16 @@ describe("api", () => {
     await expect(updateDesirabilityFactor(1, { weight: 0.3 })).rejects.toThrow(/not available/i);
   });
 
-  it("scrapes roles through the local browser workflow", async () => {
+  it("captures roles from user-entered fields", async () => {
     const result = await captureRole({
-      url: "pasted-role-description",
-      fallback_text: "Backend Engineer\nTypeScript, React, Testing",
+      title: "Backend Engineer",
+      company: "Evergray",
+      url: null,
+      description: "TypeScript, React, Testing",
     });
 
     expect(result.status).toBe("success");
-    expect(result.title).toContain("Backend Engineer");
+    expect(result.title).toBe("Backend Engineer");
+    expect(result.company).toBe("Evergray");
   });
 });

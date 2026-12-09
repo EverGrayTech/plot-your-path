@@ -356,10 +356,18 @@ describe("RoleDetailModal", () => {
           latest_desirability_score: null,
           status_history: [],
           skills: { required: [], preferred: [] },
+          url: null,
+          salary: { min: null, max: null, currency: "USD" },
+          description_md: "",
         }}
       />,
     );
 
+    expect(screen.queryByRole("link", { name: /View original posting/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Salary:/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Description" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /Required skills/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/No skills recorded for this role yet/i)).toBeInTheDocument();
     expect(screen.getByText(/No urgent follow-up flags/i)).toBeInTheDocument();
     expect(screen.getByText(/No interview stage updates yet/i)).toBeInTheDocument();
     expect(screen.getByText(/No fit analysis generated yet/i)).toBeInTheDocument();

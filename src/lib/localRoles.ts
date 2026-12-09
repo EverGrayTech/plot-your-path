@@ -58,7 +58,7 @@ interface LocalRoleRecord {
   companyName: string;
   companySlug: string;
   title: string;
-  url: string;
+  url: string | null;
   descriptionMd: string;
   status: RoleStatus;
   createdAt: string;
@@ -91,19 +91,6 @@ function slugify(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
-
-function extractSkillsFromText(text: string): { required: string[]; preferred: string[] } {
-  const candidates = text
-    .split(/\r?\n|,|\.|;|•/)
-    .map((item) => item.trim())
-    .filter((item) => item.length >= 2 && item.length <= 60);
-
-  const unique = [...new Set(candidates)].slice(0, 8);
-  return {
-    required: unique.slice(0, Math.min(4, unique.length)),
-    preferred: unique.slice(Math.min(4, unique.length), Math.min(6, unique.length)),
-  };
 }
 
 function buildCompanySummary(record: LocalRoleRecord): CompanySummary {
@@ -317,75 +304,42 @@ export async function getLocalSkill(skillId: number): Promise<SkillDetail> {
   return toSkillDetail(record);
 }
 
+/**
+ * Saves a role from exactly what the user entered. Skills stay empty until role parsing
+ * runs through real inference; nothing is invented here.
+ */
 export async function captureLocalRole(request: RoleCaptureRequest): Promise<RoleCaptureResponse> {
+  const title = request.title.trim();
+  const companyName = request.company.trim();
+  if (!title || !companyName) {
+    throw new Error("Role title and company are required.");
+  }
+
   const timestamp = nowIso();
   const roleId = createNumericId();
-  const companyName =
-    request.url === "pasted-role-description" ? "Pasted Company" : "Imported Company";
-  const title = request.fallback_text?.split(/\r?\n/)[0]?.slice(0, 80) || "Captured Role";
-  const skills = extractSkillsFromText(request.fallback_text ?? title);
-  const companySlug = slugify(companyName);
-  const companyId = createNumericId();
-
   const roleRecord: LocalRoleRecord = {
     id: createLocalId("role"),
     roleId,
-    companyId,
+    companyId: createNumericId(),
     companyName,
-    companySlug,
+    companySlug: slugify(companyName),
     title,
-    url: request.url,
-    descriptionMd: request.fallback_text ?? "",
+    url: request.url?.trim() || null,
+    descriptionMd: request.description.trim(),
     status: "open",
+    statusHistory: [],
     createdAt: timestamp,
     updatedAt: timestamp,
-    requiredSkills: skills.required,
-    preferredSkills: skills.preferred,
+    requiredSkills: [],
+    preferredSkills: [],
   };
 
   await saveStoreRecord("roles", roleRecord);
-
-  const skillRecords = await listStoreRecords<LocalSkillRecord>("skills");
-  const allSkillNames = [...skills.required, ...skills.preferred];
-
-  for (const [index, skillName] of allSkillNames.entries()) {
-    const existing = skillRecords.find(
-      (item) => item.name.toLowerCase() === skillName.toLowerCase(),
-    );
-    const roleRef = {
-      roleId,
-      company: companyName,
-      title,
-      status: "open" as RoleStatus,
-      createdAt: timestamp,
-    };
-
-    if (existing) {
-      await saveStoreRecord("skills", {
-        ...existing,
-        updatedAt: timestamp,
-        roleRefs: [...existing.roleRefs, roleRef],
-      });
-      continue;
-    }
-
-    await saveStoreRecord("skills", {
-      id: createLocalId("skill"),
-      skillId: createNumericId(),
-      name: skillName,
-      category: null,
-      roleRefs: [roleRef],
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    } satisfies LocalSkillRecord);
-  }
 
   return {
     status: "success",
     role_id: roleId,
     company: companyName,
     title,
-    skills_extracted: allSkillNames.length,
-    processing_time_seconds: 0.1,
   };
 }

@@ -1455,3 +1455,7 @@ section > h5 {
   margin-bottom: var(--spacing-xs);
   margin-top: var(--spacing-md);
 }
+
+.role-description {
+  white-space: pre-wrap;
+}

@@ -19,8 +19,10 @@ describe("localRoles migration foundation", () => {
 
   it("captures a role locally and lists it", async () => {
     const captured = await captureLocalRole({
-      url: "pasted-role-description",
-      fallback_text: "Platform Engineer\nTypeScript\nReact\nTesting",
+      title: "Platform Engineer",
+      company: "Evergray",
+      url: null,
+      description: "TypeScript\nReact\nTesting",
     });
 
     const roles = await listLocalRoles();
@@ -30,22 +32,47 @@ describe("localRoles migration foundation", () => {
 
   it("returns role and skill detail from local records", async () => {
     const captured = await captureLocalRole({
-      url: "pasted-role-description",
-      fallback_text: "Frontend Engineer\nReact\nAccessibility",
+      title: "Frontend Engineer",
+      company: "Evergray",
+      url: null,
+      description: "React\nAccessibility",
     });
 
     const role = await getLocalRole(captured.role_id);
-    const skills = await listLocalSkills();
-    const skill = await getLocalSkill(skills[0].id);
 
-    expect(role.title).toMatch(/Frontend Engineer/i);
-    expect(skill.usage_count).toBeGreaterThan(0);
+    expect(role.title).toBe("Frontend Engineer");
+    expect(role.company.name).toBe("Evergray");
+    expect(role.description_md).toBe("React\nAccessibility");
+    expect(role.url).toBeNull();
+    expect(role.skills).toEqual({ required: [], preferred: [] });
+    expect(await listLocalSkills()).toEqual([]);
+    await expect(getLocalSkill(1)).rejects.toThrow(/Skill not found/);
+  });
+
+  it("trims input and requires a title and company", async () => {
+    const captured = await captureLocalRole({
+      title: "  Staff Engineer ",
+      company: " Evergray  ",
+      url: "  ",
+      description: "  ",
+    });
+    const role = await getLocalRole(captured.role_id);
+
+    expect(captured.title).toBe("Staff Engineer");
+    expect(role.company.name).toBe("Evergray");
+    expect(role.url).toBeNull();
+    expect(role.description_md).toBe("");
+    await expect(
+      captureLocalRole({ title: " ", company: "Evergray", url: null, description: "" }),
+    ).rejects.toThrow("Role title and company are required.");
   });
 
   it("updates local role status", async () => {
     const captured = await captureLocalRole({
-      url: "pasted-role-description",
-      fallback_text: "Developer Advocate\nDocumentation",
+      title: "Developer Advocate",
+      company: "Evergray",
+      url: null,
+      description: "Documentation",
     });
 
     const updated = await updateLocalRoleStatus(captured.role_id, "submitted");
@@ -54,8 +81,10 @@ describe("localRoles migration foundation", () => {
 
   it("keeps generated detail surfaces empty when AI workflows are explicitly unavailable", async () => {
     const captured = await captureLocalRole({
-      url: "pasted-role-description",
-      fallback_text: "Staff Engineer\nTypeScript\nSystems design",
+      title: "Staff Engineer",
+      company: "Evergray",
+      url: null,
+      description: "TypeScript\nSystems design",
     });
 
     const role = await getLocalRole(captured.role_id);

@@ -21,8 +21,10 @@ describe("local application workflows", () => {
 
   it("creates and updates local application ops", async () => {
     const captured = await captureLocalRole({
-      url: "pasted-role-description",
-      fallback_text: "Ops Engineer\nIncident response",
+      title: "Ops Engineer",
+      company: "Evergray",
+      url: null,
+      description: "Incident response",
     });
 
     const initial = await getLocalApplicationOps(captured.role_id);
@@ -37,8 +39,10 @@ describe("local application workflows", () => {
 
   it("stores and lists interview stages and outcomes", async () => {
     const captured = await captureLocalRole({
-      url: "pasted-role-description",
-      fallback_text: "Backend Engineer\nNode.js",
+      title: "Backend Engineer",
+      company: "Evergray",
+      url: null,
+      description: "Node.js",
     });
 
     await addLocalInterviewStage(captured.role_id, {
@@ -62,8 +66,10 @@ describe("local application workflows", () => {
 
   it("builds pipeline data from local workflow records", async () => {
     const captured = await captureLocalRole({
-      url: "pasted-role-description",
-      fallback_text: "Product Engineer\nReact",
+      title: "Product Engineer",
+      company: "Evergray",
+      url: null,
+      description: "React",
     });
 
     const overdue = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();

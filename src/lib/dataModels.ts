@@ -1,6 +1,9 @@
+/** What the user enters when saving a role. Nothing is fetched or inferred at capture time. */
 export interface RoleCaptureRequest {
-  url: string;
-  fallback_text?: string;
+  title: string;
+  company: string;
+  url: string | null;
+  description: string;
 }
 
 export interface CompanySummary {
@@ -400,7 +403,7 @@ export interface RoleDetail {
   title: string;
   team_division: string | null;
   salary: SalaryInfo;
-  url: string;
+  url: string | null;
   skills: {
     required: RoleSkillItem[];
     preferred: RoleSkillItem[];
@@ -443,6 +446,4 @@ export interface RoleCaptureResponse {
   role_id: number;
   company: string;
   title: string;
-  skills_extracted: number;
-  processing_time_seconds: number;
 }

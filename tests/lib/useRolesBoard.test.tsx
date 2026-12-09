@@ -104,8 +104,6 @@ describe("useRolesBoard", () => {
         role_id: 99,
         company: "NewCo",
         title: "Principal Engineer",
-        skills_extracted: 5,
-        processing_time_seconds: 0.4,
       });
     });
 

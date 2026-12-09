@@ -258,9 +258,11 @@ export function RoleDetailModal({
           {statusError ? <p role="alert">{statusError}</p> : null}
           {fitError ? <p role="alert">{fitError}</p> : null}
           {desirabilityError ? <p role="alert">{desirabilityError}</p> : null}
-          <p>
-            Salary: {role.salary.min ?? "?"} - {role.salary.max ?? "?"} {role.salary.currency}
-          </p>
+          {role.salary.min !== null || role.salary.max !== null ? (
+            <p>
+              Salary: {role.salary.min ?? "?"} - {role.salary.max ?? "?"} {role.salary.currency}
+            </p>
+          ) : null}
 
           <section>
             <h4>Application Ops</h4>
@@ -946,13 +948,26 @@ export function RoleDetailModal({
           ) : (
             <p>No status changes yet.</p>
           )}
-          <p>
-            <a href={role.url} rel="noreferrer" target="_blank">
-              View original posting
-            </a>
-          </p>
+          {role.url ? (
+            <p>
+              <a href={role.url} rel="noreferrer" target="_blank">
+                View original posting
+              </a>
+            </p>
+          ) : null}
 
-          <h4>Required skills</h4>
+          {role.description_md ? (
+            <>
+              <h4>Description</h4>
+              <p className="role-description">{role.description_md}</p>
+            </>
+          ) : null}
+
+          {role.skills.required.length === 0 && role.skills.preferred.length === 0 ? (
+            <p>No skills recorded for this role yet.</p>
+          ) : null}
+
+          {role.skills.required.length > 0 ? <h4>Required skills</h4> : null}
           <ul>
             {role.skills.required.map((skill) => (
               <li key={`required-${skill.id}`}>
@@ -963,7 +978,7 @@ export function RoleDetailModal({
             ))}
           </ul>
 
-          <h4>Preferred skills</h4>
+          {role.skills.preferred.length > 0 ? <h4>Preferred skills</h4> : null}
           <ul>
             {role.skills.preferred.map((skill) => (
               <li key={`preferred-${skill.id}`}>

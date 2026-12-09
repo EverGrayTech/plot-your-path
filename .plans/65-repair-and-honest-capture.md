@@ -97,10 +97,10 @@ Refactor direction:
 - [x] Update tests.
 
 ### 3. Honest capture
-- [ ] Replace the capture form fields with title, company, URL, and description.
-- [ ] Remove invented company, title, and skill data from capture.
-- [ ] Remove scraping text and `config/scraping.json`.
-- [ ] Update tests.
+- [x] Replace the capture form fields with title, company, URL, and description.
+- [x] Remove invented company, title, and skill data from capture.
+- [x] Remove scraping text and `config/scraping.json`.
+- [x] Update tests.
 
 ### 4. Remove dead and fail-only UI
 - [ ] Delete unused transition-era components and tests.
