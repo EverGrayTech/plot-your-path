@@ -11,7 +11,13 @@ import type {
   PipelineItem,
   PipelineResponse,
 } from "./dataModels";
-import { createLocalId, listStoreRecords, nowIso, saveStoreRecord } from "./localData";
+import {
+  createLocalId,
+  createNumericId,
+  listStoreRecords,
+  nowIso,
+  saveStoreRecord,
+} from "./localData";
 import { listLocalRoles } from "./localRoles";
 
 interface LocalApplicationOpsRecord {
@@ -140,15 +146,20 @@ export async function upsertLocalApplicationOps(
   const record = records.find((item) => item.roleId === roleId);
   const updatedAt = nowIso();
 
+  // A field present in the payload replaces the stored value, even when it is null (cleared);
+  // only fields left out of the payload keep their existing value.
+  const pick = <K extends keyof ApplicationOpsUpdate & keyof ApplicationOps>(key: K) =>
+    key in payload ? (payload[key] ?? null) : existing[key];
+
   const updated: LocalApplicationOpsRecord = {
     id: record?.id ?? createLocalId("ops"),
     roleId,
-    appliedAt: payload.applied_at ?? existing.applied_at,
-    deadlineAt: payload.deadline_at ?? existing.deadline_at,
-    source: payload.source ?? existing.source,
-    recruiterContact: payload.recruiter_contact ?? existing.recruiter_contact,
-    notes: payload.notes ?? existing.notes,
-    nextActionAt: payload.next_action_at ?? existing.next_action_at,
+    appliedAt: pick("applied_at"),
+    deadlineAt: pick("deadline_at"),
+    source: pick("source"),
+    recruiterContact: pick("recruiter_contact"),
+    notes: pick("notes"),
+    nextActionAt: pick("next_action_at"),
     createdAt: record?.createdAt ?? updatedAt,
     updatedAt,
   };
@@ -215,7 +226,7 @@ export async function addLocalOutcomeEvent(
 ): Promise<OutcomeEvent> {
   const record: LocalOutcomeRecord = {
     id: createLocalId("outcome"),
-    outcomeId: Date.now(),
+    outcomeId: createNumericId(),
     roleId,
     eventType: payload.event_type,
     occurredAt: payload.occurred_at,

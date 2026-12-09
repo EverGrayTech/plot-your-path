@@ -88,13 +88,13 @@ Refactor direction:
 - [x] Update tests.
 
 ### 2. Data correctness
-- [ ] Load application details, stage timeline, and status history into role detail.
-- [ ] Record status history on status change.
-- [ ] Show pipeline signals in the roles list.
-- [ ] Allow clearing application detail fields.
-- [ ] Use collision-free numeric IDs.
-- [ ] Fix role row styles.
-- [ ] Update tests.
+- [x] Load application details, stage timeline, and status history into role detail.
+- [x] Record status history on status change.
+- [x] Show pipeline signals in the roles list.
+- [x] Allow clearing application detail fields.
+- [x] Use collision-free numeric IDs.
+- [x] Fix role row styles.
+- [x] Update tests.
 
 ### 3. Honest capture
 - [ ] Replace the capture form fields with title, company, URL, and description.

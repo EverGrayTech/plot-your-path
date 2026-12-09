@@ -9,11 +9,18 @@ import type {
   RoleListItem,
   RoleSkillItem,
   RoleStatus,
+  RoleStatusChange,
   SkillDetail,
   SkillListItem,
   SkillRoleReference,
 } from "./dataModels";
-import { createLocalId, listStoreRecords, nowIso, saveStoreRecord } from "./localData";
+import {
+  createLocalId,
+  createNumericId,
+  listStoreRecords,
+  nowIso,
+  saveStoreRecord,
+} from "./localData";
 
 interface LocalFitAnalysisRecord {
   id: string;
@@ -58,6 +65,8 @@ interface LocalRoleRecord {
   updatedAt: string;
   requiredSkills: string[];
   preferredSkills: string[];
+  /** Absent on records saved before status history was tracked. */
+  statusHistory?: RoleStatusChange[];
 }
 
 interface LocalSkillRecord {
@@ -192,7 +201,7 @@ function toRoleDetail(
     description_md: record.descriptionMd,
     created_at: record.createdAt,
     status: record.status,
-    status_history: [],
+    status_history: record.statusHistory ?? [],
     application_ops: null,
     interview_stage_timeline: [],
     latest_fit_analysis: fitAnalysis,
@@ -275,10 +284,19 @@ export async function updateLocalRoleStatus(
     throw new Error("Role not found in local workspace.");
   }
 
+  if (record.status === status) {
+    return toRoleListItem(record);
+  }
+
+  const changedAt = nowIso();
   const updated: LocalRoleRecord = {
     ...record,
     status,
-    updatedAt: nowIso(),
+    statusHistory: [
+      ...(record.statusHistory ?? []),
+      { from_status: record.status, to_status: status, changed_at: changedAt },
+    ],
+    updatedAt: changedAt,
   };
 
   await saveStoreRecord("roles", updated);
@@ -301,13 +319,13 @@ export async function getLocalSkill(skillId: number): Promise<SkillDetail> {
 
 export async function captureLocalRole(request: RoleCaptureRequest): Promise<RoleCaptureResponse> {
   const timestamp = nowIso();
-  const roleId = Date.now();
+  const roleId = createNumericId();
   const companyName =
     request.url === "pasted-role-description" ? "Pasted Company" : "Imported Company";
   const title = request.fallback_text?.split(/\r?\n/)[0]?.slice(0, 80) || "Captured Role";
   const skills = extractSkillsFromText(request.fallback_text ?? title);
   const companySlug = slugify(companyName);
-  const companyId = Date.now() + 1;
+  const companyId = createNumericId();
 
   const roleRecord: LocalRoleRecord = {
     id: createLocalId("role"),
@@ -353,7 +371,7 @@ export async function captureLocalRole(request: RoleCaptureRequest): Promise<Rol
 
     await saveStoreRecord("skills", {
       id: createLocalId("skill"),
-      skillId: Date.now() + index + 10,
+      skillId: createNumericId(),
       name: skillName,
       category: null,
       roleRefs: [roleRef],

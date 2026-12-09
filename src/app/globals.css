@@ -1144,7 +1144,7 @@ pre {
 
 /* ---- Scan-Hierarchy Job Row ---- */
 
-.job-row {
+.role-row {
   display: block;
   width: 100%;
   text-align: left;
@@ -1160,17 +1160,17 @@ pre {
     border-color var(--motion-duration-fast) var(--motion-easing-default);
 }
 
-.job-row:hover {
+.role-row:hover {
   background-color: var(--color-neutral-elevated);
   border-color: var(--color-border-divider);
 }
 
-.job-row:focus-visible {
+.role-row:focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
 
-.job-row-priority {
+.role-row-priority {
   position: absolute;
   left: 0;
   top: var(--spacing-sm);
@@ -1179,18 +1179,18 @@ pre {
   border-radius: var(--radii-sm);
 }
 
-.job-row-identity {
+.role-row-identity {
   font-size: var(--typography-size-sm);
   font-weight: var(--typography-weight-medium);
   color: var(--color-text-primary);
 }
 
-.job-row-company {
+.role-row-company {
   font-weight: var(--typography-weight-regular);
   color: var(--color-text-secondary);
 }
 
-.job-row-signals {
+.role-row-signals {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1198,12 +1198,12 @@ pre {
   margin-top: var(--spacing-xs);
 }
 
-.job-row-meta {
+.role-row-meta {
   font-size: var(--typography-size-xs);
   color: var(--color-text-secondary);
 }
 
-.job-row-secondary {
+.role-row-secondary {
   font-size: var(--typography-size-xs);
   color: var(--color-text-tertiary);
 }

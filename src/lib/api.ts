@@ -27,9 +27,7 @@ export {
 } from "./localApplicationWorkflows";
 export {
   captureLocalRole as captureRole,
-  getLocalRole as getRole,
   getLocalSkill as getSkill,
-  listLocalRoles as listRoles,
   listLocalSkills as listSkills,
   updateLocalRoleStatus as updateRoleStatus,
 } from "./localRoles";
@@ -95,9 +93,48 @@ import type {
   OutcomeEventType,
   OutcomeInsights,
   OutcomeTuningSuggestions,
+  RoleDetail,
+  RoleListItem,
 } from "./dataModels";
-import { listAllLocalOutcomeEvents } from "./localApplicationWorkflows";
-import { listLocalRoles } from "./localRoles";
+import {
+  getLocalApplicationOps,
+  listAllLocalOutcomeEvents,
+  listLocalInterviewStages,
+  listLocalPipeline,
+} from "./localApplicationWorkflows";
+import { getLocalRole, listLocalRoles } from "./localRoles";
+
+/** Role detail joined with its saved application details and interview stage timeline. */
+export async function getRole(roleId: number): Promise<RoleDetail> {
+  const [role, applicationOps, timeline] = await Promise.all([
+    getLocalRole(roleId),
+    getLocalApplicationOps(roleId),
+    listLocalInterviewStages(roleId),
+  ]);
+
+  return {
+    ...role,
+    application_ops: applicationOps,
+    interview_stage_timeline: timeline,
+  };
+}
+
+/** Role list joined with pipeline signals (current stage, dates, attention flag). */
+export async function listRoles(): Promise<RoleListItem[]> {
+  const [roles, pipeline] = await Promise.all([listLocalRoles(), listLocalPipeline()]);
+  const pipelineByRole = new Map(pipeline.items.map((item) => [item.role_id, item]));
+
+  return roles.map((role) => {
+    const item = pipelineByRole.get(role.id);
+    return {
+      ...role,
+      current_interview_stage: item?.interview_stage ?? null,
+      deadline_at: item?.deadline_at ?? null,
+      next_action_at: item?.next_action_at ?? null,
+      needs_attention: item?.needs_attention ?? false,
+    };
+  });
+}
 
 export async function getOutcomeInsights(): Promise<OutcomeInsights> {
   const outcomeEvents = await listAllLocalOutcomeEvents();

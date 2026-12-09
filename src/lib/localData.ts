@@ -84,6 +84,17 @@ export function createLocalId(prefix: string): string {
   return `${prefix}_${suffix}`;
 }
 
+let lastNumericId = 0;
+
+/**
+ * Returns a numeric id that is unique within this page session and increases over time,
+ * so records created in the same millisecond never collide.
+ */
+export function createNumericId(): number {
+  lastNumericId = Math.max(Date.now(), lastNumericId + 1);
+  return lastNumericId;
+}
+
 export function nowIso(): string {
   return new Date().toISOString();
 }
