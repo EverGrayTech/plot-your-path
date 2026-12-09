@@ -103,9 +103,9 @@ Refactor direction:
 - [x] Update tests.
 
 ### 4. Remove dead and fail-only UI
-- [ ] Delete unused transition-era components and tests.
-- [ ] Present unavailable AI actions in role detail as disabled with a clear notice.
-- [ ] Update tests.
+- [x] Delete unused transition-era components and tests.
+- [x] Present unavailable AI actions in role detail as disabled with a clear notice.
+- [x] Update tests.
 
 ### 5. Version
 - [ ] Bump the minor version and regenerate the app metadata.

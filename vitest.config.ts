@@ -22,6 +22,7 @@ export default defineConfig({
         "dist-desktop/**",
         "htmlcov/**",
         "next.config.mjs",
+        "out/**",
         "scripts/**",
         "src/.next/**",
         "src/out/**",

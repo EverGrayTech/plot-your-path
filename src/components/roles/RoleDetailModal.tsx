@@ -19,6 +19,14 @@ import {
 import { Modal } from "../Modal";
 import { TraceabilityBlock } from "./TraceabilityBlock";
 
+/**
+ * AI workflows are not implemented yet (Plan 63 keeps them explicitly unavailable).
+ * Their actions stay visible but disabled until each workflow is built on ai-config.
+ */
+const AI_ACTIONS_UNAVAILABLE = true;
+const AI_UNAVAILABLE_NOTICE =
+  "Not available yet. This AI feature will be enabled once it runs through your AI settings.";
+
 interface RoleDetailModalProps {
   analyzingFit: boolean;
   applicationMaterials: ApplicationMaterial[];
@@ -416,6 +424,7 @@ export function RoleDetailModal({
 
           <section>
             <h4>Fit analysis</h4>
+            <p className="form-helper">{AI_UNAVAILABLE_NOTICE}</p>
             <p className="form-helper">
               Run fit analysis using your pasted role content and current resume/profile inputs.
               Results are saved as analysis records, but future runs may vary because AI output is
@@ -423,7 +432,7 @@ export function RoleDetailModal({
             </p>
             <button
               className="btn btn-primary"
-              disabled={analyzingFit}
+              disabled={AI_ACTIONS_UNAVAILABLE || analyzingFit}
               onClick={onAnalyzeFit}
               type="button"
             >
@@ -503,10 +512,11 @@ export function RoleDetailModal({
 
           <section>
             <h4>Desirability score</h4>
+            <p className="form-helper">{AI_UNAVAILABLE_NOTICE}</p>
             <div className="flex-row">
               <button
                 className="btn btn-primary"
-                disabled={scoringDesirability}
+                disabled={AI_ACTIONS_UNAVAILABLE || scoringDesirability}
                 onClick={() => onScoreDesirability(false)}
                 type="button"
               >
@@ -514,7 +524,7 @@ export function RoleDetailModal({
               </button>
               <button
                 className="btn btn-secondary"
-                disabled={scoringDesirability}
+                disabled={AI_ACTIONS_UNAVAILABLE || scoringDesirability}
                 onClick={() => onScoreDesirability(true)}
                 type="button"
               >
@@ -612,6 +622,7 @@ export function RoleDetailModal({
 
           <section>
             <h4>Application Materials</h4>
+            <p className="form-helper">{AI_UNAVAILABLE_NOTICE}</p>
             <p className="form-helper">
               Cover letters are treated as durable saved outputs. Question-answer drafts are useful
               working assistance and may be regenerated as needed.
@@ -619,7 +630,7 @@ export function RoleDetailModal({
             <div className="form-grid">
               <button
                 className="btn btn-primary"
-                disabled={generatingCoverLetter}
+                disabled={AI_ACTIONS_UNAVAILABLE || generatingCoverLetter}
                 onClick={onGenerateCoverLetter}
                 type="button"
               >
@@ -639,7 +650,7 @@ export function RoleDetailModal({
               </label>
               <button
                 className="btn btn-secondary"
-                disabled={generatingQA}
+                disabled={AI_ACTIONS_UNAVAILABLE || generatingQA}
                 onClick={onGenerateQA}
                 type="button"
               >
@@ -696,9 +707,10 @@ export function RoleDetailModal({
 
           <section>
             <h4>Interview Prep</h4>
+            <p className="form-helper">{AI_UNAVAILABLE_NOTICE}</p>
             <button
               className="btn btn-primary"
-              disabled={generatingInterviewPrep}
+              disabled={AI_ACTIONS_UNAVAILABLE || generatingInterviewPrep}
               onClick={onGenerateInterviewPrep}
               type="button"
             >
@@ -833,6 +845,7 @@ export function RoleDetailModal({
 
           <section>
             <h4>Resume Tuning</h4>
+            <p className="form-helper">{AI_UNAVAILABLE_NOTICE}</p>
             <p className="form-helper">
               For MVP, resume/profile work is driven by pasted text and locally configured AI
               settings rather than file-upload parsing.
@@ -840,7 +853,7 @@ export function RoleDetailModal({
             <div className="flex-row mb-md">
               <button
                 className="btn btn-secondary"
-                disabled={syncingResumeProfile}
+                disabled={AI_ACTIONS_UNAVAILABLE || syncingResumeProfile}
                 onClick={onSyncResumeProfile}
                 type="button"
               >
@@ -848,7 +861,7 @@ export function RoleDetailModal({
               </button>
               <button
                 className="btn btn-primary"
-                disabled={generatingResumeTuning}
+                disabled={AI_ACTIONS_UNAVAILABLE || generatingResumeTuning}
                 onClick={onGenerateResumeTuning}
                 type="button"
               >

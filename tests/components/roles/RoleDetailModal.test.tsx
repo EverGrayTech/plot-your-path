@@ -293,21 +293,13 @@ describe("RoleDetailModal", () => {
     fireEvent.click(screen.getByRole("button", { name: /Save Ops/i }));
     fireEvent.click(screen.getByRole("button", { name: /Next Action \+1 day/i }));
     fireEvent.click(screen.getByRole("button", { name: /Add Stage Event/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Analyze Fit/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Score Desirability/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Refresh Score/i }));
     fireEvent.click(screen.getByRole("button", { name: /Log Outcome Event/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Generate Cover Letter/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Generate Q&A Drafts/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Generate Interview Prep Pack/i }));
     fireEvent.click(screen.getByRole("button", { name: /Regenerate Questions/i }));
     fireEvent.click(screen.getByRole("button", { name: /Regenerate Talking Points/i }));
     fireEvent.click(screen.getByRole("button", { name: /Regenerate STAR Drafts/i }));
     fireEvent.click(screen.getByRole("button", { name: /Save Interview Prep Edits/i }));
     fireEvent.click(screen.getByRole("button", { name: /Copy Prep Pack/i }));
     fireEvent.click(screen.getByRole("button", { name: /Export Prep Pack/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Sync Resume Profile/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Generate Resume Tuning/i }));
     fireEvent.click(screen.getByRole("button", { name: /Copy Tuning Suggestions/i }));
     fireEvent.click(screen.getByRole("button", { name: /Export Tuning Suggestions/i }));
     fireEvent.click(screen.getByRole("button", { name: /TypeScript/i }));
@@ -317,25 +309,32 @@ describe("RoleDetailModal", () => {
     expect(props.onSaveOps).toHaveBeenCalled();
     expect(props.onSetNextAction).toHaveBeenCalledWith(1);
     expect(props.onAddStage).toHaveBeenCalled();
-    expect(props.onAnalyzeFit).toHaveBeenCalled();
-    expect(props.onScoreDesirability).toHaveBeenCalledWith(false);
-    expect(props.onScoreDesirability).toHaveBeenCalledWith(true);
     expect(props.onLogOutcome).toHaveBeenCalled();
-    expect(props.onGenerateCoverLetter).toHaveBeenCalled();
-    expect(props.onGenerateQA).toHaveBeenCalled();
-    expect(props.onGenerateInterviewPrep).toHaveBeenCalled();
     expect(props.onRegenerateInterviewPrepSection).toHaveBeenCalledWith("likely_questions");
     expect(props.onRegenerateInterviewPrepSection).toHaveBeenCalledWith("talking_points");
     expect(props.onRegenerateInterviewPrepSection).toHaveBeenCalledWith("star_stories");
     expect(props.onSaveInterviewPrepEdits).toHaveBeenCalled();
     expect(props.onCopyInterviewPrep).toHaveBeenCalled();
     expect(props.onExportInterviewPrep).toHaveBeenCalled();
-    expect(props.onSyncResumeProfile).toHaveBeenCalled();
-    expect(props.onGenerateResumeTuning).toHaveBeenCalled();
     expect(props.onCopyResumeTuning).toHaveBeenCalled();
     expect(props.onExportResumeTuning).toHaveBeenCalled();
     expect(props.onOpenSkill).toHaveBeenCalledWith(10);
     expect(props.onOpenSkill).toHaveBeenCalledWith(11);
+
+    for (const name of [
+      /Analyze Fit/i,
+      /Score Desirability/i,
+      /Refresh Score/i,
+      /Generate Cover Letter/i,
+      /Generate Q&A Drafts/i,
+      /Generate Interview Prep Pack/i,
+      /Sync Resume Profile/i,
+      /Generate Resume Tuning/i,
+    ]) {
+      expect(screen.getByRole("button", { name })).toBeDisabled();
+    }
+    expect(screen.getAllByText(/Not available yet/i)).toHaveLength(5);
+    expect(props.onAnalyzeFit).not.toHaveBeenCalled();
     expect(screen.getByText(/Strong fit/i)).toBeInTheDocument();
     expect(screen.getAllByText("Traceability").length).toBeGreaterThan(0);
   });
