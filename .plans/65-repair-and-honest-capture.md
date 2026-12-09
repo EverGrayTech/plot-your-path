@@ -108,7 +108,7 @@ Refactor direction:
 - [x] Update tests.
 
 ### 5. Version
-- [ ] Bump the minor version and regenerate the app metadata.
+- [x] Bump the minor version and regenerate the app metadata.
 
 ## Affected Areas
 
@@ -121,11 +121,18 @@ Refactor direction:
 
 ## Success Criteria
 
-- [ ] `pnpm build:pages` succeeds with and without gateway settings.
-- [ ] Each browser uses its own persisted gateway client ID.
-- [ ] `public/app-metadata.json` matches the package version, and its tests pass.
-- [ ] Lint passes on a Windows checkout.
-- [ ] Opening a role shows its saved application details, stages, and status history, and cleared fields stay cleared.
-- [ ] Captured roles contain only user-entered data.
-- [ ] No unused transition-era components remain, and no visible AI control exists only to fail.
-- [ ] Lint, type check, and the full test suite pass.
+- [x] `pnpm build:pages` succeeds with and without gateway settings.
+- [x] Each browser uses its own persisted gateway client ID.
+- [x] `public/app-metadata.json` matches the package version, and its tests pass.
+- [x] Lint passes on a Windows checkout.
+- [x] Opening a role shows its saved application details, stages, and status history, and cleared fields stay cleared.
+- [x] Captured roles contain only user-entered data.
+- [x] No unused transition-era components remain, and no visible AI control exists only to fail.
+- [x] Lint, type check, and the full test suite pass.
+
+## Progress Notes
+
+- Two builds were verified locally: `pnpm build:pages` with and without `NEXT_PUBLIC_AI_GATEWAY_BASE_URL`. The deployed site gets a gateway URL only once the `AI_GATEWAY_BASE_URL` repository variable is set.
+- A line-ending mismatch had been hiding a real Biome accessibility error in the desirability settings; it is now marked as intentional.
+- Coverage now excludes the static export output (`out/`), which a local build had been adding to the totals.
+- Skills now stay empty after capture. The Skills page will be empty until role parsing is implemented with real inference.
