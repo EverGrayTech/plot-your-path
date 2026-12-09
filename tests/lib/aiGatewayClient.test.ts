@@ -13,7 +13,6 @@ vi.mock("@evergraytech/ai-config", () => ({
 
 describe("aiGatewayClient", () => {
   const originalBaseUrl = process.env.NEXT_PUBLIC_AI_GATEWAY_BASE_URL;
-  const originalClientId = process.env.NEXT_PUBLIC_AI_GATEWAY_CLIENT_ID;
 
   function getManagerOptions(): AIConfigManagerOptions {
     expect(createManagerMock).toHaveBeenCalled();
@@ -29,12 +28,13 @@ describe("aiGatewayClient", () => {
     invokeMock.mockReset();
     createManagerMock.mockClear();
     process.env.NEXT_PUBLIC_AI_GATEWAY_BASE_URL = "https://gateway.example.com/";
-    process.env.NEXT_PUBLIC_AI_GATEWAY_CLIENT_ID = "plot-your-path-client";
+    window.localStorage.clear();
+    window.localStorage.setItem("evergray:ai-gateway:client-id", "plot-your-path-client");
   });
 
   afterEach(() => {
     process.env.NEXT_PUBLIC_AI_GATEWAY_BASE_URL = originalBaseUrl;
-    process.env.NEXT_PUBLIC_AI_GATEWAY_CLIENT_ID = originalClientId;
+    window.localStorage.clear();
     vi.restoreAllMocks();
   });
 
@@ -137,18 +137,40 @@ describe("aiGatewayClient", () => {
     );
   });
 
-  it("throws a clear configuration error when gateway env vars are missing", async () => {
-    process.env.NEXT_PUBLIC_AI_GATEWAY_BASE_URL = "";
-    process.env.NEXT_PUBLIC_AI_GATEWAY_CLIENT_ID = "";
-
-    const { getAIConfigManager, isAIConfigGatewayConfigured } = await import(
+  it("creates and persists a per-browser client id", async () => {
+    window.localStorage.clear();
+    const { getGatewayClientId, GATEWAY_CLIENT_ID_STORAGE_KEY } = await import(
       "../../src/lib/aiGatewayClient"
     );
 
-    expect(isAIConfigGatewayConfigured()).toBe(false);
+    const first = getGatewayClientId();
 
-    expect(() => getAIConfigManager()).toThrow(
-      /NEXT_PUBLIC_AI_GATEWAY_BASE_URL and NEXT_PUBLIC_AI_GATEWAY_CLIENT_ID/i,
-    );
+    expect(first).toMatch(/\S{8,}/);
+    expect(window.localStorage.getItem(GATEWAY_CLIENT_ID_STORAGE_KEY)).toBe(first);
+    expect(getGatewayClientId()).toBe(first);
+  });
+
+  it("falls back to an in-memory client id when storage is unavailable", async () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    const { getGatewayClientId } = await import("../../src/lib/aiGatewayClient");
+
+    const first = getGatewayClientId();
+
+    expect(first).toBeTruthy();
+    expect(getGatewayClientId()).toBe(first);
+  });
+
+  it("omits the hosted gateway when no base URL is configured", async () => {
+    process.env.NEXT_PUBLIC_AI_GATEWAY_BASE_URL = "";
+
+    const { getAIConfigManager, getAIConfigManagerOptions, isAIConfigGatewayConfigured } =
+      await import("../../src/lib/aiGatewayClient");
+
+    expect(isAIConfigGatewayConfigured()).toBe(false);
+    expect(getAIConfigManagerOptions()).toEqual({});
+    expect(() => getAIConfigManager()).not.toThrow();
+    expect(getManagerOptions().hostedGateway).toBeUndefined();
   });
 });

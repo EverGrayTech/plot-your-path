@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
   id-token: write
-  packages: read  
+  packages: read
   pages: write
 
 concurrency:
@@ -47,6 +47,10 @@ jobs:
 
       - name: Build static export for GitHub Pages
         run: pnpm build:pages
+        env:
+          # Public gateway URL from a repository variable. When unset, the build still succeeds
+          # and AI settings show ai-config's setup-required state.
+          NEXT_PUBLIC_AI_GATEWAY_BASE_URL: ${{ vars.AI_GATEWAY_BASE_URL }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

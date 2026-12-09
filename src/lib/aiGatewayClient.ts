@@ -3,6 +3,7 @@ import {
   type AIHostedAuthRequest,
   type AIHostedAuthResult,
   type AIHostedGatewayClient,
+  type AIHostedGatewayOptions,
   type AIHostedInvokeRequest,
   type AIHostedInvokeSuccess,
   type AIInvokeResult,
@@ -12,27 +13,45 @@ import {
 import { aiConfigAppDefinition } from "./aiConfig";
 
 const AI_GATEWAY_BASE_URL = process.env.NEXT_PUBLIC_AI_GATEWAY_BASE_URL?.trim() ?? "";
-const AI_GATEWAY_CLIENT_ID = process.env.NEXT_PUBLIC_AI_GATEWAY_CLIENT_ID?.trim() ?? "";
+
+/** Same key as `@evergraytech/ai-gateway/client`, so switching to that package keeps the identity. */
+export const GATEWAY_CLIENT_ID_STORAGE_KEY = "evergray:ai-gateway:client-id";
+
+let memoryClientId: string | null = null;
 
 export function isAIConfigGatewayConfigured(): boolean {
-  return Boolean(AI_GATEWAY_BASE_URL && AI_GATEWAY_CLIENT_ID);
+  return Boolean(AI_GATEWAY_BASE_URL);
+}
+
+function createClientId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
+/**
+ * Returns this browser's anonymous gateway client id, creating and persisting it on first use.
+ * The gateway uses it for per-client rate limiting, so it must never be shared across visitors.
+ * Falls back to an in-memory id when storage is unavailable.
+ */
+export function getGatewayClientId(): string {
+  try {
+    const stored = window.localStorage.getItem(GATEWAY_CLIENT_ID_STORAGE_KEY);
+    if (stored) {
+      return stored;
+    }
+    const created = createClientId();
+    window.localStorage.setItem(GATEWAY_CLIENT_ID_STORAGE_KEY, created);
+    return created;
+  } catch {
+    memoryClientId ??= createClientId();
+    return memoryClientId;
+  }
 }
 
 function trimTrailingSlash(value: string): string {
   return value.endsWith("/") ? value.slice(0, -1) : value;
-}
-
-function requireGatewayConfig() {
-  if (!AI_GATEWAY_BASE_URL || !AI_GATEWAY_CLIENT_ID) {
-    throw new Error(
-      "AI gateway is not configured. Set NEXT_PUBLIC_AI_GATEWAY_BASE_URL and NEXT_PUBLIC_AI_GATEWAY_CLIENT_ID.",
-    );
-  }
-
-  return {
-    baseUrl: trimTrailingSlash(AI_GATEWAY_BASE_URL),
-    clientId: AI_GATEWAY_CLIENT_ID,
-  };
 }
 
 async function parseJsonResponse<T>(response: Response): Promise<T> {
@@ -74,7 +93,8 @@ type GatewayErrorShape = Error & {
 };
 
 function createHostedGatewayClient(): { clientId: string; gateway: AIHostedGatewayClient } {
-  const { baseUrl, clientId } = requireGatewayConfig();
+  const baseUrl = trimTrailingSlash(AI_GATEWAY_BASE_URL);
+  const clientId = getGatewayClientId();
 
   return {
     clientId,
@@ -129,10 +149,13 @@ function createHostedGatewayClient(): { clientId: string; gateway: AIHostedGatew
 
 let aiConfigManager: AIConfigManager | null = null;
 
-export function getAIConfigManagerOptions() {
-  return {
-    hostedGateway: createHostedGatewayClient(),
-  };
+/**
+ * Manager options for ai-config. Without a configured gateway base URL there is no hosted
+ * gateway, and ai-config shows its own setup-required state. Call only in the browser,
+ * because the client id comes from local storage.
+ */
+export function getAIConfigManagerOptions(): { hostedGateway?: AIHostedGatewayOptions } {
+  return isAIConfigGatewayConfigured() ? { hostedGateway: createHostedGatewayClient() } : {};
 }
 
 export function getAIConfigManager(): AIConfigManager {

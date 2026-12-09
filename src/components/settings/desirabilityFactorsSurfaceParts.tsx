@@ -63,6 +63,7 @@ export function DesirabilityField({
   const control = React.Children.only(children);
 
   return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the single child passed in is the wrapped form control.
     <label className="eg-ai-config-field" data-eg-ai-config-field={field}>
       {label}
       {control}

@@ -79,13 +79,13 @@ Refactor direction:
 ## Implementation Steps
 
 ### 1. Build, gateway identity, and tooling
-- [ ] Make gateway options optional so pages prerender without gateway settings.
-- [ ] Generate and persist a per-browser anonymous gateway client ID.
-- [ ] Render the AI settings surface on the client only.
-- [ ] Pass the gateway base URL from a repository variable in the Pages workflow.
-- [ ] Keep `public/app-metadata.json` in sync with the package version.
-- [ ] Enforce LF line endings.
-- [ ] Update tests.
+- [x] Make gateway options optional so pages prerender without gateway settings.
+- [x] Generate and persist a per-browser anonymous gateway client ID.
+- [x] Render the AI settings surface on the client only.
+- [x] Pass the gateway base URL from a repository variable in the Pages workflow.
+- [x] Keep `public/app-metadata.json` in sync with the package version.
+- [x] Enforce LF line endings.
+- [x] Update tests.
 
 ### 2. Data correctness
 - [ ] Load application details, stage timeline, and status history into role detail.
